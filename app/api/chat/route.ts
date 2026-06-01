@@ -6,7 +6,7 @@
 
 import { NextRequest } from 'next/server';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { streamText, convertToCoreMessages } from 'ai';
+import { streamText, convertToModelMessages } from 'ai';
 import { getAuthUser } from '@/lib/auth';
 import { getGuestToken, generateGuestToken, isGuestAtLimit, GUEST_COOKIE_OPTIONS } from '@/lib/guestLimit';
 import { buildSystemPrompt, buildSuggestedQuestions } from '@/lib/gemini';
@@ -96,9 +96,9 @@ export async function POST(request: NextRequest) {
     const result = streamText({
       model:    google('gemini-2.0-flash'),
       system:   systemPrompt,
-      messages: convertToCoreMessages(messages),
+      messages: await convertToModelMessages(messages),
       temperature: 0.2,
-      maxTokens:   600,
+      maxOutputTokens: 600,
       onFinish: async ({ text }) => {
         try {
           await connectDB();
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const response = result.toDataStreamResponse();
+    const response = result.toTextStreamResponse();
 
     // Set guest cookie if this is a new guest
     if (isNewGuest && guestToken) {

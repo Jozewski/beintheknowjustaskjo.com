@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Be In The Know — Just Ask JO
+   Design token system. All hex values defined once here.
+   Reference via CSS variables throughout the codebase.
+───────────────────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ── Brand teal scale ─────────────────────────────────────────────────── */
+  --color-teal-50:   #E1F5EE;
+  --color-teal-100:  #C3EBE0;
+  --color-teal-200:  #9FE1CB;
+  --color-teal-300:  #6FD0B1;
+  --color-teal-400:  #1D9E75;  /* primary brand, CTAs, active states */
+  --color-teal-600:  #0F6E56;  /* hover, darker accents, supervision badge */
+  --color-teal-800:  #085041;  /* JO avatar, dark teal elements, hero */
+
+  /* ── Dark backgrounds ─────────────────────────────────────────────────── */
+  --color-navy-900:  #060C18;  /* JO panel header, hero background */
+  --color-navy-800:  #0A1628;
+
+  /* ── Neutral scale ────────────────────────────────────────────────────── */
+  --color-white:     #FFFFFF;
+  --color-gray-50:   #F9FAFB;  /* page background */
+  --color-gray-100:  #F3F4F6;  /* code blocks, input backgrounds */
+  --color-gray-200:  #E5E7EB;  /* borders, dividers */
+  --color-gray-300:  #D1D5DB;
+  --color-gray-400:  #9CA3AF;  /* placeholder text, muted icons */
+  --color-gray-500:  #6B7280;  /* secondary body text */
+  --color-gray-600:  #4B5563;
+  --color-gray-800:  #1F2937;  /* primary body text */
+  --color-gray-900:  #111827;  /* footer background, headings */
+
+  /* ── Amber — disclaimer only ──────────────────────────────────────────── */
+  --color-amber-50:   #FFFBEB;
+  --color-amber-100:  #FEF3C7;
+  --color-amber-200:  #FDE68A;
+  --color-amber-700:  #B45309;
+  --color-amber-800:  #92400E;
+  --color-amber-900:  #78350F;
+
+  /* ── Semantic aliases ─────────────────────────────────────────────────── */
+  --color-background-primary:   var(--color-white);
+  --color-background-secondary: var(--color-gray-50);
+  --color-background-tertiary:  var(--color-gray-100);
+  --color-background-warning:   var(--color-amber-100);
+
+  --color-text-primary:   var(--color-gray-900);
+  --color-text-secondary: var(--color-gray-500);
+  --color-text-tertiary:  var(--color-gray-400);
+  --color-text-warning:   var(--color-amber-800);
+
+  --color-border-primary:   var(--color-gray-200);
+  --color-border-secondary: var(--color-gray-300);
+  --color-border-tertiary:  var(--color-gray-200);
+
+  --color-brand:       var(--color-teal-400);
+  --color-brand-dark:  var(--color-teal-600);
+  --color-brand-hover: var(--color-teal-600);
+
+  /* ── Border radius ────────────────────────────────────────────────────── */
+  --radius-xs:   4px;
+  --radius-sm:   8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --radius-pill: 999px;
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* ── Shadows ──────────────────────────────────────────────────────────── */
+  --shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md:  0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg:  0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-xl:  0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Base resets ──────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background: var(--color-background-secondary);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Focus styles — WCAG AA ──────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-teal-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ── Screen reader only ───────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ── Scrollbar styling ────────────────────────────────────────────────────── */
+.jo-messages-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.jo-messages-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.jo-messages-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-gray-200);
+  border-radius: var(--radius-pill);
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Page layout ──────────────────────────────────────────────────────────── */
+.page-layout {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 52px);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* ── Utility classes ──────────────────────────────────────────────────────── */
+.teal-gradient {
+  background: linear-gradient(135deg, var(--color-navy-900) 0%, var(--color-teal-800) 100%);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}

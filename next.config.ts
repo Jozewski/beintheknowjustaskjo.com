@@ -12,8 +12,9 @@ const nextConfig: NextConfig = {
   },
   // Vercel Cron Jobs for content freshness
   // vercel.json handles the schedule; this keeps build clean
-  experimental: {
-    serverComponentsExternalPackages: ['mongoose'],
+  serverExternalPackages: ['mongoose'],
+  turbopack: {
+    root: process.cwd(),
   },
 };
 

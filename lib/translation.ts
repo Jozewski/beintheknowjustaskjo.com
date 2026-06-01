@@ -107,7 +107,7 @@ export async function translateBillToPlainEnglish(
     model:       google('gemini-2.0-flash'),
     prompt,
     temperature: 0.1,   // Very low — we want factual, not creative
-    maxTokens:   800,
+    maxOutputTokens: 800,
   });
 
   // Clean any markdown fences if Gemini adds them
