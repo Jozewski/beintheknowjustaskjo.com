@@ -3,17 +3,17 @@
 import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, Send } from 'lucide-react';
-import SiteHeader         from '@/components/layout/SiteHeader';
-import SiteFooter         from '@/components/layout/SiteFooter';
-import JurisdictionToggle from '@/components/topics/JurisdictionToggle';
-import StateFlagGrid      from '@/components/states/StateFlagGrid';
-import StateSelectedSummary from '@/components/states/StateSelectedSummary';
-import TopicCard          from '@/components/topics/TopicCard';
-import TopicSearch        from '@/components/topics/TopicSearch';
-import TopicFilterChips   from '@/components/topics/TopicFilterChips';
-import GuestBanner        from '@/components/auth/GuestBanner';
-import ChatPanel          from '@/components/chat/ChatPanel';
-import ChatToggleButton   from '@/components/chat/ChatToggleButton';
+import SiteHeader         from '@/data/components/layout/SiteHeader';
+import SiteFooter         from '@/data/components/layout/SiteFooter';
+import JurisdictionToggle from '@/data/components/topics/JurisdictionToggle';
+import StateFlagGrid      from '@/data/components/states/StateFlagGrid';
+import StateSelectedSummary from '@/data/components/states/StateSelectedSummary';
+import TopicCard          from '@/data/components/topics/TopicCard';
+import TopicSearch        from '@/data/components/topics/TopicSearch';
+import TopicFilterChips   from '@/data/components/topics/TopicFilterChips';
+import GuestBanner        from '@/data/components/auth/GuestBanner';
+import ChatPanel          from '@/data/components/chat/ChatPanel';
+import ChatToggleButton   from '@/data/components/chat/ChatToggleButton';
 import { siteContent }    from '@/data/content-data';
 import type { TopicId, TopicEntry } from '@/data/content-data';
 

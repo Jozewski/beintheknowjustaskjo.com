@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import AuthForm from '@/components/auth/AuthForm';
+import AuthForm from '@/data/components/auth/AuthForm';
 
 export const metadata: Metadata = {
   title: 'Sign In — Be In The Know Just Ask JO',

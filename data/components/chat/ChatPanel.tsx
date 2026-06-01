@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useChat } from 'ai/react';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
 import { Stars, Maximize2, X, ChevronDown, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ChatMessage from './ChatMessage';
@@ -33,13 +34,16 @@ export default function ChatPanel({
   onGuestMessageSent,
 }: ChatPanelProps) {
   const [suggestionsVisible, setSuggestionsVisible] = useState(true);
+  const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading, error, setInput } =
+  const { messages, sendMessage, status, error } =
     useChat({
-      api: '/api/chat',
-      body: { jurisdiction, stateCode },
-      onResponse: () => {
+      transport: new DefaultChatTransport({
+        api: '/api/chat',
+        body: { jurisdiction, stateCode },
+      }),
+      onFinish: () => {
         setSuggestionsVisible(false);
         onGuestMessageSent?.();
       },
@@ -50,6 +54,22 @@ export default function ChatPanel({
         }
       },
     });
+
+  const isLoading = status === 'submitted' || status === 'streaming';
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const text = input.trim();
+    if (!text || isLoading) return;
+
+    setSuggestionsVisible(false);
+    setInput('');
+    await sendMessage({ text });
+  };
 
   // Pre-fill input when a topic card's "Ask JO" button is clicked
   useEffect(() => {
@@ -67,15 +87,12 @@ export default function ChatPanel({
 
   // Handle suggestion chip click
   const handleSuggestionSelect = (question: string) => {
-    setInput(question);
+    const text = question.trim();
+    if (!text || isLoading) return;
+
     setSuggestionsVisible(false);
-    // Auto-submit
-    const fakeEvent = { preventDefault: () => {} } as React.FormEvent<HTMLFormElement>;
-    setInput(question);
-    setTimeout(() => {
-      const form = document.getElementById('jo-chat-form') as HTMLFormElement;
-      if (form) form.requestSubmit();
-    }, 50);
+    setInput('');
+    void sendMessage({ text });
   };
 
   const greetingText = jurisdiction === 'state' && stateName
@@ -236,9 +253,27 @@ export default function ChatPanel({
               <ChatMessage role="assistant" content={greetingText} />
             )}
 
-            {messages.map((m) => (
-              <ChatMessage key={m.id} role={m.role as 'user' | 'assistant'} content={m.content} />
-            ))}
+            {messages.map((m) => {
+              if (m.role === 'system') return null;
+
+              const content = m.parts
+                .filter((part): part is { type: 'text' | 'reasoning'; text: string } =>
+                  part.type === 'text' || part.type === 'reasoning'
+                )
+                .map((part) => part.text)
+                .join('\n')
+                .trim();
+
+              if (!content) return null;
+
+              return (
+                <ChatMessage
+                  key={m.id}
+                  role={m.role as 'user' | 'assistant'}
+                  content={content}
+                />
+              );
+            })}
 
             {/* Typing indicator */}
             {isLoading && (
