@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { Stars, Maximize2, X, ChevronDown, User } from 'lucide-react';
@@ -36,24 +36,18 @@ export default function ChatPanel({
   const [suggestionsVisible, setSuggestionsVisible] = useState(true);
   const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const prevMessageCountRef = useRef(0);
 
-  const { messages, sendMessage, status, error } =
-    useChat({
-      transport: new DefaultChatTransport({
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
         api: '/api/chat',
         body: { jurisdiction, stateCode },
       }),
-      onFinish: () => {
-        setSuggestionsVisible(false);
-        onGuestMessageSent?.();
-      },
-      onError: (err) => {
-        // Handle guest limit errors
-        if (err.message?.includes('guest_limit_reached')) {
-          setSuggestionsVisible(false);
-        }
-      },
-    });
+    [jurisdiction, stateCode]
+  );
+
+  const { messages, sendMessage, status, error } = useChat({ transport });
 
   const isLoading = status === 'submitted' || status === 'streaming';
 
@@ -84,6 +78,26 @@ export default function ChatPanel({
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isLoading]);
+
+  // Hide suggestions and decrement guest count after assistant replies.
+  useEffect(() => {
+    if (messages.length <= prevMessageCountRef.current) return;
+
+    const latestMessage = messages[messages.length - 1];
+    if (latestMessage?.role === 'assistant') {
+      setSuggestionsVisible(false);
+      onGuestMessageSent?.();
+    }
+
+    prevMessageCountRef.current = messages.length;
+  }, [messages, onGuestMessageSent]);
+
+  // Hide suggestions when guest limit errors are surfaced.
+  useEffect(() => {
+    if (error?.message?.includes('guest_limit_reached')) {
+      setSuggestionsVisible(false);
+    }
+  }, [error]);
 
   // Handle suggestion chip click
   const handleSuggestionSelect = (question: string) => {
